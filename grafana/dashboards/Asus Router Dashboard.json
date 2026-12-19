@@ -3697,7 +3697,7 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "scrape_duration_seconds{instance=\"asus_router_exporter:8000\"}",
+          "expr": "scrape_duration_seconds{instance=\"asus-router-exporter:8000\"}",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A",
