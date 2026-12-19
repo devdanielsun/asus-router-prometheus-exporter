@@ -2,8 +2,6 @@ services:
   asus-router-exporter:
     build: .
     container_name: asus-router-exporter
-    ports:
-      - "127.0.0.1:8000:8000"
     mem_limit: 256m
     environment:
       ASUS_SCRAPE_INTERVAL: ${ASUS_SCRAPE_INTERVAL:-10}
