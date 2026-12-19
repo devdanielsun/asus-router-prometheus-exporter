@@ -3,9 +3,10 @@ services:
     build: .
     container_name: asus-router-exporter
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
+    mem_limit: 256m
     environment:
-      ASUS_SCRAPE_INTERVAL: 2
+      ASUS_SCRAPE_INTERVAL: ${ASUS_SCRAPE_INTERVAL:-10}
       ASUS_COLLECTOR_CLIENTS_ENABLED: true
       ASUS_LOG_LEVEL: ${ASUS_LOG_LEVEL:-INFO}
       ASUS_ROUTER_HOST: ${ASUS_ROUTER_HOST:-192.168.1.1} # use your router IP
@@ -18,13 +19,16 @@ services:
     image: prom/prometheus:v3.7.3
     container_name: prometheus
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
+    mem_limit: 512m
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - prometheus_data:/prometheus
+      - ${DATA_DIR:-./data}/prometheus:/prometheus
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
       - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=${PROMETHEUS_RETENTION_TIME:-30d}'
+      - '--storage.tsdb.retention.size=${PROMETHEUS_RETENTION_SIZE:-5GB}'
       - '--web.console.libraries=/etc/prometheus/console_libraries'
       - '--web.console.templates=/etc/prometheus/consoles'
       - '--web.enable-lifecycle'
@@ -43,10 +47,11 @@ services:
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_INSTALL_PLUGINS: briangann-gauge-panel
     volumes:
-      - grafana_data:/var/lib/grafana
+      - ${DATA_DIR:-./data}/grafana:/var/lib/grafana
       - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
       - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    mem_limit: 512m
     restart: unless-stopped
     networks:
       - monitoring
@@ -56,7 +61,3 @@ services:
 networks:
   monitoring:
     driver: bridge
-
-volumes:
-  prometheus_data:
-  grafana_data:
